@@ -23,18 +23,16 @@
         <link rel="alternate" hreflang="en" href="@(origin + Url.Content("~/"))" />
         <link rel="alternate" hreflang="ar" href="@(origin + Url.Content("~/ar"))" />
     }
-    <meta name="theme-color" content="#1f45ff" />
+    <meta name="theme-color" content="#efe7d6" />
     <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     <a class="skip" href="#main">@content.Skip</a>
-    <div class="progress" aria-hidden="true"></div>
     <header class="band top">
-        <a class="brand" href="@home">@content.Name.Split(' ')[0]<span aria-hidden="true">_</span></a>
         @if (isHome)
         {
             <nav>
@@ -43,7 +41,6 @@
                 <a href="#skills">@content.NavSkills</a>
                 <a href="#contact">@content.NavContact</a>
             </nav>
-            <p class="status">@content.Available <span class="clock" title="@content.KuwaitTime" dir="ltr"></span></p>
         }
         <a class="lang" href="@Url.Content(content.OtherUrl)" lang="@content.OtherLang" hreflang="@content.OtherLang">@content.OtherLabel</a>
     </header>

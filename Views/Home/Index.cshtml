@@ -2,102 +2,108 @@
 @{
     ViewData["Title"] = $"{Model.Name} | {Model.Title}";
     (string Drawing, Project Item)[] projects = [("sim", Model.Travel), ("villa", Model.Villa), ("child", Model.Child)];
-    (string Drawing, Pair Item)[] studies =
-        [("degree", Model.Degree), ("database", Model.DatabaseCertificate), ("architecture", Model.ArchitectureCertificate), ("languages", Model.Languages)];
+    Pair[] courses = [Model.DatabaseCertificate, Model.ArchitectureCertificate, Model.Languages];
 }
 
-<section class="hero">
-    <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
-    <span class="ghost" aria-hidden="true" dir="ltr">.NET</span>
-    <div class="hero-text">
+<section class="band hero">
+    <div>
         <h1>@Model.Name</h1>
         <p class="title">@Model.Title</p>
-        <p class="tagline">@Model.Tagline</p>
-        <p class="actions">
-            <a class="button" href="#work">@Model.SeeWork</a>
-            <a class="button plain" href="mailto:@SiteContent.Email">@Model.EmailMe</a>
-        </p>
+        <p class="lead">@Model.Intro</p>
+        <a class="button" href="mailto:@SiteContent.Email">@Model.EmailMe</a>
     </div>
-    <div class="marquee" aria-hidden="true" dir="ltr">
-        <div>@for (var i = 0; i < 2; i++) { foreach (var item in SiteContent.Stack) { <span>@item</span> } }</div>
-    </div>
-</section>
-
-<section class="band chat">
-    <h2>@Model.ChatHeading</h2>
-    <div class="chat-window">
-        <div class="messages" aria-live="polite">
-            @foreach (var line in Model.ChatLines) { <p class="me">@line</p> }
-            @foreach (var question in Model.Questions)
-            {
-                <div class="answered"><p class="you">@question.Name</p><p class="me">@question.Detail</p></div>
-            }
-        </div>
-        <div class="ask" hidden>
-            <p>@Model.ChatPrompt</p>
-            @foreach (var question in Model.Questions) { <button type="button">@question.Name</button> }
-        </div>
+    <div class="card">
+        <div class="photo"><img src="~/images/eslam.jpg" width="200" height="200" alt="@Model.PhotoAlt" /></div>
+        <dl>
+            @foreach (var fact in Model.Facts) { <div><dt>@fact.Name</dt><dd>@fact.Detail</dd></div> }
+        </dl>
     </div>
 </section>
 
 <section class="band about" id="about">
-    <div class="portrait"><img src="~/images/eslam.jpg" width="200" height="200" alt="@Model.PhotoAlt" /></div>
     <div>
         <h2>@Model.AboutHeading</h2>
-        <p class="summary">@Model.AboutText</p>
+        <p class="lead">@Model.AboutText</p>
+    </div>
+    <div class="questions">
+        <h3>@Model.QuestionsHeading</h3>
+        @foreach (var question in Model.Questions)
+        {
+            <details name="questions"><summary>@question.Name</summary><p>@question.Detail</p></details>
+        }
     </div>
 </section>
 
-<section class="statement"><p>@Model.Statement</p></section>
-
-<section class="band work" id="work">
+<section class="band" id="work">
     <h2>@Model.WorkHeading</h2>
-    <p>@Model.DrawingNote</p>
-    @foreach (var (drawing, project) in projects)
-    {
-        <article class="panel panel-@drawing">
-            <div>
-                <h3>@project.Name</h3>
-                <p class="kind">@project.Kind<br />@project.Dates</p>
-                <p class="summary">@project.Summary</p>
-                <ul>@foreach (var point in project.Points) { <li>@point</li> }</ul>
-            </div>
-            <partial name="_Drawing" model="drawing" />
-        </article>
-    }
-</section>
-
-<section class="band study">
-    <h2>@Model.StudyHeading</h2>
-    <div class="cards">
-        @foreach (var (drawing, study) in studies)
+    <p class="quiet">@Model.DrawingNote</p>
+    <div class="projects">
+        @foreach (var (drawing, project) in projects)
         {
-            <article>
+            <article class="project @drawing">
                 <partial name="_Drawing" model="drawing" />
-                <h3>@study.Name</h3>
-                <p>@study.Detail</p>
+                <div>
+                    <h3>@project.Name</h3>
+                    <p class="kind">@project.Kind<br />@project.Dates</p>
+                    <p>@project.Summary</p>
+                    <ul>@foreach (var point in project.Points) { <li>@point</li> }</ul>
+                </div>
             </article>
         }
     </div>
 </section>
 
+<section class="band study">
+    <h2>@Model.StudyHeading</h2>
+    <div class="degree">
+        <h3>@Model.Degree.Name</h3>
+        <p>@Model.Degree.Detail</p>
+    </div>
+    <div class="courses">
+        @foreach (var course in courses) { <div><h3>@course.Name</h3><p>@course.Detail</p></div> }
+    </div>
+</section>
+
 <section class="band skills" id="skills">
-    <h2>@Model.SkillsHeading</h2>
-    <dl>
-        @foreach (var group in Model.Skills)
+    <header>
+        <h2>@Model.SkillsHeading</h2>
+        <p class="lead">@Model.SkillsIntro</p>
+    </header>
+    <form class="booking" hidden data-done="@Model.Done" data-passed="@Model.Passed" data-stopped="@Model.StoppedHere" data-missed="@Model.NotReached" data-ready="@Model.Ready">
+        @foreach (var choice in Model.Choices)
         {
-            <div>
-                <dt>@group.Name</dt>
-                <dd>@foreach (var item in group.Items) { <bdi>@item</bdi> }</dd>
-            </div>
+            <fieldset>
+                <legend>@choice.Label</legend>
+                <label><input type="radio" name="@choice.Key" value="works" checked /><span>@choice.Works</span></label>
+                <label><input type="radio" name="@choice.Key" value="fails" /><span>@choice.Fails</span></label>
+            </fieldset>
         }
-    </dl>
+        <button class="button">@Model.Run</button>
+        <div class="result" role="status"><b dir="ltr"></b><p>@Model.Ready</p></div>
+        <p class="quiet">@Model.RunNote</p>
+    </form>
+    <ol class="steps">
+        @foreach (var step in Model.Steps)
+        {
+            <li data-key="@step.Key" data-code="@step.Code" data-stopped="@step.Stopped">
+                <h3>@step.Title <span class="state"></span></h3>
+                <p class="what">@step.Text</p>
+                <p class="quiet">@step.Experience</p>
+                <p class="tags">@foreach (var skill in step.Skills) { <bdi>@skill</bdi> }</p>
+            </li>
+        }
+    </ol>
+</section>
+
+<section class="band also">
+    <h3>@Model.AlsoHeading</h3>
+    <p class="tags">@foreach (var skill in Model.AlsoSkills) { <bdi>@skill</bdi> }</p>
 </section>
 
 <footer class="band contact" id="contact">
     <h2>@Model.ContactHeading</h2>
-    <p>
-        <a href="mailto:@SiteContent.Email"><bdi>@SiteContent.Email</bdi></a>
+    <p class="email"><bdi>@SiteContent.Email</bdi> <button type="button" class="copy" hidden data-copied="@Model.Copied">@Model.CopyEmail</button></p>
+    <p class="links">
         <a href="@SiteContent.LinkedIn">LinkedIn</a>
         <a href="@SiteContent.GitHub">GitHub</a>
     </p>

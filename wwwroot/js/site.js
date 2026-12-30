@@ -1,66 +1,65 @@
 {
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Booking demo: sends a pretend request through the steps and stops at the first one that fails.
+  // Without JavaScript the form stays hidden and the steps read as a plain list.
+  const form = document.querySelector('.booking');
+  if (form) {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const steps = [...document.querySelectorAll('.steps li')];
+    const [code, message] = form.querySelector('.result').children;
+    const texts = steps.map(step => step.querySelector('.what').textContent);
+    let run = 0;
 
-  // Kuwait clock in the header
-  const clock = document.querySelector('.clock');
-  if (clock) {
-    const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kuwait' });
-    const tick = () => { clock.textContent = time.format(new Date()); };
-    tick();
-    setInterval(tick, 10000);
-  }
+    const show = (step, state, label) => {
+      step.dataset.state = state;
+      step.querySelector('.state').textContent = label;
+    };
+    const reset = () => {
+      run++;
+      steps.forEach((step, i) => {
+        show(step, '', '');
+        step.querySelector('.what').textContent = texts[i];
+      });
+      form.dataset.state = '';
+      code.textContent = '';
+      message.textContent = form.dataset.ready;
+    };
 
-  // Chat: without JavaScript every answer is visible. With it, visitors ask one at a time.
-  const messages = document.querySelector('.messages');
-  const ask = document.querySelector('.ask');
-  if (messages && ask) {
-    const answers = [...messages.querySelectorAll('.answered')];
-    answers.forEach(a => a.remove());
-    ask.hidden = false;
-    ask.querySelectorAll('button').forEach((button, i) => button.addEventListener('click', () => {
-      const [question, answer] = answers[i].children;
-      messages.append(question);
-      const next = button.nextElementSibling || ask.querySelector('button');
-      button.remove();
-      if (ask.querySelector('button')) next.focus({ preventScroll: true }); else ask.hidden = true;
-      const typing = document.createElement('p');
-      typing.className = 'me typing';
-      typing.setAttribute('aria-hidden', 'true');
-      typing.innerHTML = '<i></i><i></i><i></i>';
-      messages.append(typing);
-      setTimeout(() => typing.replaceWith(answer), calm ? 0 : 700);
-    }));
-  }
-
-  // Statement: words light up as the section scrolls through the screen
-  const section = document.querySelector('.statement');
-  const words = [];
-  if (section && !calm) {
-    const p = section.firstElementChild;
-    const parts = p.textContent.trim().split(/\s+/);
-    p.textContent = '';
-    parts.forEach((part, i) => {
-      const span = document.createElement('span');
-      span.textContent = part;
-      words.push(span);
-      p.append(i ? ' ' : '', span);
+    form.hidden = false;
+    form.addEventListener('change', reset);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      reset();
+      const current = run;
+      const answers = new FormData(form);
+      for (const [i, step] of steps.entries()) {
+        if (!calm) await new Promise(done => setTimeout(done, 220));
+        if (current !== run) return;
+        if (answers.get(step.dataset.key) === 'fails') {
+          show(step, 'stopped', form.dataset.stopped);
+          step.querySelector('.what').textContent = step.dataset.stopped;
+          steps.slice(i + 1).forEach(rest => show(rest, 'missed', form.dataset.missed));
+          form.dataset.state = 'stopped';
+          code.textContent = step.dataset.code;
+          message.textContent = step.dataset.stopped;
+          return;
+        }
+        show(step, 'passed', form.dataset.passed);
+      }
+      form.dataset.state = 'passed';
+      code.textContent = '201 Created';
+      message.textContent = form.dataset.done;
     });
   }
 
-  const bar = document.querySelector('.progress');
-  let queued = false;
-  const update = () => {
-    queued = false;
-    const root = document.documentElement;
-    bar.style.transform = `scaleX(${scrollY / Math.max(1, root.scrollHeight - innerHeight)})`;
-    if (words.length) {
-      const box = section.getBoundingClientRect();
-      const done = (innerHeight * 0.75 - box.top) / (box.height * 0.8);
-      words.forEach((word, i) => word.classList.toggle('lit', done > i / words.length));
-    }
-  };
-  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue);
-  update();
+  // Copy the email address
+  const copy = document.querySelector('.copy');
+  if (copy && navigator.clipboard) {
+    const label = copy.textContent;
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(copy.previousElementSibling.textContent);
+      copy.textContent = copy.dataset.copied;
+      setTimeout(() => { copy.textContent = label; }, 2000);
+    });
+  }
 }

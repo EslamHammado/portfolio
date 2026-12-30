@@ -1,74 +1,45 @@
 @model string
-@* Decorative drawings. The text beside each one says the same thing in words. *@
+@* Drawings of what each project does. The text beside each one says the same thing in words.
+   p, i and a are the three site colours: paper, ink and accent. *@
 @switch (Model)
 {
     case "sim":
-        <svg viewBox="0 0 420 400" aria-hidden="true">
-            <circle cx="210" cy="200" r="190" fill="#ff5436" />
-            <g class="float"><g transform="rotate(7 210 200)">
-                <path d="M120 40H250L320 110V336a24 24 0 0 1-24 24H120a24 24 0 0 1-24-24V64a24 24 0 0 1 24-24Z" fill="#fff" />
-                <path d="M96 300Q200 250 320 290V336a24 24 0 0 1-24 24H120a24 24 0 0 1-24-24Z" fill="#22b8ff" />
-                <rect x="126" y="130" width="164" height="120" rx="18" fill="#ffc629" />
-                <path d="M208 130V250M126 170H290M126 210H290" stroke="#0b1035" stroke-width="3" />
-                <text x="126" y="98" font-size="30" font-weight="800" fill="#0b1035">eSIM</text>
-            </g></g>
-            <g class="orbit"><circle cx="210" cy="16" r="15" fill="#ffc629" /><circle cx="50" cy="296" r="11" fill="#fff" /><circle cx="372" cy="292" r="13" fill="#22b8ff" /></g>
+        @* One backend, three connected eSIM providers, and a free slot for the next one *@
+        <svg class="flow" viewBox="0 0 480 360" aria-hidden="true">
+            <path class="line" d="M170 180H250M250 48V312M250 48H320M250 136H320M250 224H320" />
+            <path class="line dashed" d="M250 312H320" />
+            <path class="p" d="M20 116H170V244H60L20 204Z" />
+            <path class="i" d="M44 144H146V152H44ZM44 164H120V172H44ZM44 184H132V192H44Z" /><path class="a" d="M100 208H146V224H100Z" />
+            @foreach (var y in new[] { 14, 102, 190 })
+            {
+                <g transform="translate(320 @y)">
+                    <path class="@(y == 102 ? "a" : "p")" d="M0 0H112L136 24V68H0Z" />
+                    <path class="@(y == 102 ? "p" : "i")" d="M16 18H56V50H16Z" /><path class="@(y == 102 ? "a" : "p")" d="M34 18H38V50H34ZM16 32H56V36H16Z" />
+                </g>
+            }
+            <path class="line dashed" d="M320 278H432L456 302V346H320Z" />
         </svg>
         break;
     case "villa":
-        <svg viewBox="0 0 420 400" aria-hidden="true">
-            <rect x="20" y="40" width="380" height="320" rx="20" fill="#fff" />
-            <path d="M40 40H380a20 20 0 0 1 20 20V80H20V60A20 20 0 0 1 40 40Z" fill="#0b1035" />
-            <circle cx="46" cy="60" r="6" fill="#ff5436" /><circle cx="68" cy="60" r="6" fill="#ffc629" /><circle cx="90" cy="60" r="6" fill="#22b8ff" />
-            <rect x="40" y="100" width="340" height="112" rx="12" fill="#22b8ff" />
-            <circle cx="330" cy="132" r="16" fill="#ffc629" />
-            <path d="M40 190H380V200a12 12 0 0 1-12 12H52a12 12 0 0 1-12-12Z" fill="#1f45ff" />
-            <path d="M120 142H262V190H120Z" fill="#fff" /><path d="M108 142L150 116H232L274 142Z" fill="#ff5436" />
-            <path d="M136 154H170V178H136ZM182 154H216V178H182Z" fill="#0b1035" /><path d="M230 156H250V190H230Z" fill="#ffc629" />
-            <g fill="#e6eaff">
-                @for (var r = 0; r < 3; r++) { for (var c = 0; c < 7; c++) { <rect x="@(40 + c * 49)" y="@(228 + r * 40)" width="42" height="32" rx="6" /> } }
-            </g>
-            <rect class="booking" x="89" y="228" width="140" height="32" rx="6" fill="#ff5436" />
-            <rect class="booking late" x="187" y="268" width="189" height="32" rx="6" fill="#1f45ff" />
-            <rect class="booking later" x="40" y="308" width="91" height="32" rx="6" fill="#ffc629" />
+        @* A booking calendar *@
+        <svg viewBox="0 0 560 314" aria-hidden="true">
+            @for (var row = 0; row < 5; row++)
+            {
+                @for (var day = 0; day < 7; day++) { <rect class="soft" x="@(day * 80)" y="@(row * 64)" width="76" height="58" /> }
+            }
+            <path class="i" d="M80 0H316V58H100L80 38Z" /><path class="a" d="M240 64H556V122H260L240 102Z" />
+            <path class="i" d="M0 128H156V186H20L0 166Z" /><path class="i" d="M320 192H476V250H340L320 230Z" /><path class="a" d="M80 256H236V314H100L80 294Z" />
         </svg>
         break;
     case "child":
-        <svg viewBox="0 0 420 400" aria-hidden="true">
-            <rect x="50" y="20" width="200" height="360" rx="30" fill="#0b1035" /><rect x="62" y="34" width="176" height="332" rx="20" fill="#e6eaff" />
-            <path d="M88 236Q90 196 150 196T212 236V244H88Z" fill="#1f45ff" />
-            <circle cx="150" cy="140" r="46" fill="#f3bd92" /><path d="M104 138Q100 84 152 86T196 138Q176 106 150 112T104 138Z" fill="#3a2118" />
-            <circle cx="134" cy="142" r="5" fill="#0b1035" /><circle cx="166" cy="142" r="5" fill="#0b1035" /><path d="M134 160Q150 174 166 160" fill="none" stroke="#0b1035" stroke-width="4" stroke-linecap="round" />
-            <path class="frame" d="M86 104V76H114M186 76H214V104M214 176V204H186M114 204H86V176" fill="none" stroke="#ff5436" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-            <rect x="80" y="262" width="140" height="36" rx="10" fill="#fff" /><rect x="92" y="275" width="84" height="10" rx="5" fill="#1f45ff" />
-            <rect x="80" y="308" width="140" height="36" rx="10" fill="#fff" /><rect x="92" y="321" width="52" height="10" rx="5" fill="#ff5436" />
-            <path d="M300 120H360L352 40H308ZM300 260H360L352 340H308Z" fill="#ff5436" />
-            <rect x="278" y="110" width="104" height="160" rx="28" fill="#0b1035" /><rect x="290" y="124" width="80" height="132" rx="18" fill="#1b2360" />
-            <path class="pulse" d="M294 192H312L322 164L336 220L346 192H366" fill="none" stroke="#ffc629" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        break;
-    case "degree":
-        <svg viewBox="0 0 240 150" aria-hidden="true">
-            <path d="M70 72V108Q120 136 170 108V72Z" fill="#1f45ff" /><path d="M120 22L214 66L120 110L26 66Z" fill="#0b1035" />
-            <path d="M120 66L200 74V112" fill="none" stroke="#ffc629" stroke-width="5" /><circle cx="200" cy="118" r="9" fill="#ffc629" />
-        </svg>
-        break;
-    case "database":
-        <svg viewBox="0 0 240 150" aria-hidden="true">
-            <path d="M66 34V116Q66 136 120 136T174 116V34Z" fill="#ff5436" /><path d="M66 62Q66 82 120 82T174 62M66 90Q66 110 120 110T174 90" fill="none" stroke="#fff" stroke-width="5" />
-            <ellipse cx="120" cy="34" rx="54" ry="20" fill="#ffc629" />
-        </svg>
-        break;
-    case "architecture":
-        <svg viewBox="0 0 240 150" aria-hidden="true">
-            <circle cx="120" cy="75" r="68" fill="#22b8ff" /><circle cx="120" cy="75" r="49" fill="#1f45ff" /><circle cx="120" cy="75" r="31" fill="#fff" /><circle cx="120" cy="75" r="15" fill="#ff5436" />
-        </svg>
-        break;
-    case "languages":
-        <svg viewBox="0 0 240 150" aria-hidden="true" direction="ltr">
-            <path d="M34 18H112a12 12 0 0 1 12 12V74a12 12 0 0 1-12 12H62L42 104V86H34A12 12 0 0 1 22 74V30A12 12 0 0 1 34 18Z" fill="#1f45ff" />
-            <path d="M136 44H206a12 12 0 0 1 12 12V98a12 12 0 0 1-12 12H200V130L178 110H136a12 12 0 0 1-12-12V56a12 12 0 0 1 12-12Z" fill="#ffc629" />
-            <text x="73" y="64" text-anchor="middle" font-size="36" font-weight="700" fill="#fff">ع</text><text x="171" y="89" text-anchor="middle" font-size="32" font-weight="700" fill="#0b1035">En</text>
+        @* The watch sends a signal, and the parent's phone shows it *@
+        <svg class="flow" viewBox="0 0 400 250" aria-hidden="true">
+            <path class="i" d="M44 0H116L108 60H52ZM52 190H108L116 250H44Z" /><path class="p" d="M20 50H124L140 66V200H36L20 184Z" />
+            <path class="pulse" d="M34 126H58L70 92L88 160L100 126H126" />
+            <path class="line dashed" d="M152 125H226" />
+            <path class="i" d="M240 0H362L380 18V250H258L240 232Z" /><path class="p" d="M252 14H368V236H252Z" />
+            <path class="a" d="M264 28H356V96H264Z" /><path class="bars" d="M276 84V66M292 84V52M308 84V60M324 84V40M340 84V56" />
+            <path class="i" d="M264 110H356V118H264ZM264 128H328V136H264Z" /><path class="soft" d="M264 152H356V184H264ZM264 192H356V224H264Z" />
         </svg>
         break;
 }
