@@ -1,0 +1,55 @@
+@inject IConfiguration Configuration
+@{
+    var content = ViewData.Model as SiteContent ?? SiteContent.English;
+    var isHome = ViewData.Model is SiteContent;
+    var home = Url.Content(content.Lang == "ar" ? "~/ar" : "~/");
+    var origin = Configuration["SiteUrl"] is { Length: > 0 } siteUrl
+        ? new Uri(siteUrl).GetLeftPart(UriPartial.Authority)
+        : $"{Context.Request.Scheme}://{Context.Request.Host}";
+}
+<!DOCTYPE html>
+<html lang="@content.Lang" dir="@content.Dir">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"]</title>
+    @if (isHome)
+    {
+        <meta name="description" content="@content.Description" />
+        <meta property="og:type" content="profile" />
+        <meta property="og:title" content="@ViewData["Title"]" />
+        <meta property="og:description" content="@content.Description" />
+        <link rel="canonical" href="@(origin + home)" />
+        <link rel="alternate" hreflang="en" href="@(origin + Url.Content("~/"))" />
+        <link rel="alternate" hreflang="ar" href="@(origin + Url.Content("~/ar"))" />
+    }
+    <meta name="theme-color" content="#1f45ff" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip" href="#main">@content.Skip</a>
+    <div class="progress" aria-hidden="true"></div>
+    <header class="band top">
+        <a class="brand" href="@home">@content.Name.Split(' ')[0]<span aria-hidden="true">_</span></a>
+        @if (isHome)
+        {
+            <nav>
+                <a href="#about">@content.NavAbout</a>
+                <a href="#work">@content.NavWork</a>
+                <a href="#skills">@content.NavSkills</a>
+                <a href="#contact">@content.NavContact</a>
+            </nav>
+            <p class="status">@content.Available <span class="clock" title="@content.KuwaitTime" dir="ltr"></span></p>
+        }
+        <a class="lang" href="@Url.Content(content.OtherUrl)" lang="@content.OtherLang" hreflang="@content.OtherLang">@content.OtherLabel</a>
+    </header>
+    <main id="main">
+        @RenderBody()
+    </main>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

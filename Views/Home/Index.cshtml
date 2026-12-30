@@ -1,0 +1,104 @@
+@model SiteContent
+@{
+    ViewData["Title"] = $"{Model.Name} | {Model.Title}";
+    (string Drawing, Project Item)[] projects = [("sim", Model.Travel), ("villa", Model.Villa), ("child", Model.Child)];
+    (string Drawing, Pair Item)[] studies =
+        [("degree", Model.Degree), ("database", Model.DatabaseCertificate), ("architecture", Model.ArchitectureCertificate), ("languages", Model.Languages)];
+}
+
+<section class="hero">
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+    <span class="ghost" aria-hidden="true" dir="ltr">.NET</span>
+    <div class="hero-text">
+        <h1>@Model.Name</h1>
+        <p class="title">@Model.Title</p>
+        <p class="tagline">@Model.Tagline</p>
+        <p class="actions">
+            <a class="button" href="#work">@Model.SeeWork</a>
+            <a class="button plain" href="mailto:@SiteContent.Email">@Model.EmailMe</a>
+        </p>
+    </div>
+    <div class="marquee" aria-hidden="true" dir="ltr">
+        <div>@for (var i = 0; i < 2; i++) { foreach (var item in SiteContent.Stack) { <span>@item</span> } }</div>
+    </div>
+</section>
+
+<section class="band chat">
+    <h2>@Model.ChatHeading</h2>
+    <div class="chat-window">
+        <div class="messages" aria-live="polite">
+            @foreach (var line in Model.ChatLines) { <p class="me">@line</p> }
+            @foreach (var question in Model.Questions)
+            {
+                <div class="answered"><p class="you">@question.Name</p><p class="me">@question.Detail</p></div>
+            }
+        </div>
+        <div class="ask" hidden>
+            <p>@Model.ChatPrompt</p>
+            @foreach (var question in Model.Questions) { <button type="button">@question.Name</button> }
+        </div>
+    </div>
+</section>
+
+<section class="band about" id="about">
+    <div class="portrait"><img src="~/images/eslam.jpg" width="200" height="200" alt="@Model.PhotoAlt" /></div>
+    <div>
+        <h2>@Model.AboutHeading</h2>
+        <p class="summary">@Model.AboutText</p>
+    </div>
+</section>
+
+<section class="statement"><p>@Model.Statement</p></section>
+
+<section class="band work" id="work">
+    <h2>@Model.WorkHeading</h2>
+    <p>@Model.DrawingNote</p>
+    @foreach (var (drawing, project) in projects)
+    {
+        <article class="panel panel-@drawing">
+            <div>
+                <h3>@project.Name</h3>
+                <p class="kind">@project.Kind<br />@project.Dates</p>
+                <p class="summary">@project.Summary</p>
+                <ul>@foreach (var point in project.Points) { <li>@point</li> }</ul>
+            </div>
+            <partial name="_Drawing" model="drawing" />
+        </article>
+    }
+</section>
+
+<section class="band study">
+    <h2>@Model.StudyHeading</h2>
+    <div class="cards">
+        @foreach (var (drawing, study) in studies)
+        {
+            <article>
+                <partial name="_Drawing" model="drawing" />
+                <h3>@study.Name</h3>
+                <p>@study.Detail</p>
+            </article>
+        }
+    </div>
+</section>
+
+<section class="band skills" id="skills">
+    <h2>@Model.SkillsHeading</h2>
+    <dl>
+        @foreach (var group in Model.Skills)
+        {
+            <div>
+                <dt>@group.Name</dt>
+                <dd>@foreach (var item in group.Items) { <bdi>@item</bdi> }</dd>
+            </div>
+        }
+    </dl>
+</section>
+
+<footer class="band contact" id="contact">
+    <h2>@Model.ContactHeading</h2>
+    <p>
+        <a href="mailto:@SiteContent.Email"><bdi>@SiteContent.Email</bdi></a>
+        <a href="@SiteContent.LinkedIn">LinkedIn</a>
+        <a href="@SiteContent.GitHub">GitHub</a>
+    </p>
+</footer>
